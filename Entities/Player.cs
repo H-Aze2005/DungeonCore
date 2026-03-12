@@ -29,14 +29,36 @@ public class Player : Entity
         velocity.Normalize();
         Vector2 newPosition = Position + velocity * Constants.PlayerSpeed * dt;
 
-        // Convert the prospective screen position back to grid coords for passability check
-        float relX = newPosition.X - _startX + Constants.TileWidth / 2f;
-        float relY = newPosition.Y - Constants.StartY;
-        int gx = (int)Math.Round((relX / (Constants.TileWidth  / 2f) + relY / (Constants.TileHeight / 4f)) / 2f);
-        int gy = (int)Math.Round((relY / (Constants.TileHeight / 4f) - relX / (Constants.TileWidth  / 2f)) / 2f);
-
-        if (_map.IsPassable(gx, gy))
+        if (CanMoveTo(newPosition))
             Position = newPosition;
+    }
+
+    private bool CanMoveTo(Vector2 screenPos)
+    {
+        // Align the hitbox with the sprite's centred draw position
+        Vector2 hitboxOrigin = screenPos + new Vector2(
+            Constants.TileWidth  / 4f - Constants.HitboxSize / 2f,
+            Constants.TileHeight / 4f - Constants.HitboxSize / 2f
+        );
+
+        // Test all 4 corners of the 32x32 hitbox
+        Vector2[] corners = [
+            hitboxOrigin,
+            hitboxOrigin + new Vector2(Constants.HitboxSize, 0),
+            hitboxOrigin + new Vector2(0,                    Constants.HitboxSize),
+            hitboxOrigin + new Vector2(Constants.HitboxSize, Constants.HitboxSize)
+        ];
+
+        foreach (var corner in corners)
+        {
+            if (!CoordinateSystem.ScreenToGrid(corner, _startX, out int gx, out int gy))
+                return false; // corner is outside the map
+
+            if (!_map.IsPassable(gx, gy))
+                return false;
+        }
+
+        return true;
     }
 
     public override void Draw(SpriteBatch spriteBatch)

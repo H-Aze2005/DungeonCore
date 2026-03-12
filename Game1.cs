@@ -40,7 +40,7 @@ public class Game1 : Game
         var grassTexture  = Content.Load<Texture2D>("grass_tile");
         var playerTexture = Content.Load<Texture2D>("player");
 
-        Vector2 playerStart = CoordinateSystem.GridToScreen(0, 0, _startX);
+        Vector2 playerStart = CoordinateSystem.GridToScreen(1, 1, _startX);
         _player      = new Player(playerStart, playerTexture, _map, _startX);
         _mapRenderer = new MapRenderer(_map, grassTexture, _startX);
     }

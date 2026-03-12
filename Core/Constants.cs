@@ -15,4 +15,7 @@ public static class Constants
 
     // Player movement speed in pixels per second
     public const float PlayerSpeed = 150f;
+
+    // Player hitbox size in pixels (square)
+    public const int HitboxSize = 16;
 }
