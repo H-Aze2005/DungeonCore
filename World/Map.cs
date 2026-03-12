@@ -118,8 +118,7 @@ public class Map
                 if (!ground.IsPassable) continue;
 
                 // WorldStone — guaranteed at world origin, rare elsewhere
-                if ((wx == 0 && wy == 0) ||
-                    _landmarkNoise.Sample(wx * wsScale, wy * wsScale) > wsThreshold)
+                if (wx == 0 && wy == 0)
                 {
                     chunk.SetTile(lx, ly, Tile.WorldStone);
                     continue;
