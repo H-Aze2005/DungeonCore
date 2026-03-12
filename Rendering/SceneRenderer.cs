@@ -31,7 +31,19 @@ public class SceneRenderer
             blendState: BlendState.AlphaBlend,
             transformMatrix: transform);
         foreach (var call in _drawCalls)
-            spriteBatch.Draw(call.Texture, call.Position, call.Colour);
+        {
+            if (call.Scale == 1f)
+            {
+                spriteBatch.Draw(call.Texture, call.Position, call.Colour);
+            }
+            else
+            {
+                var origin  = new Vector2(call.Texture.Width / 2f, call.Texture.Height / 2f);
+                Vector2 centred = call.Position + origin;
+                spriteBatch.Draw(call.Texture, centred, null, call.Colour,
+                    0f, origin, call.Scale, SpriteEffects.None, 0f);
+            }
+        }
         spriteBatch.End();
     }
 }

@@ -10,4 +10,5 @@ public readonly record struct DrawCall(
     Texture2D Texture,
     Vector2   Position,
     Color     Colour,
-    float     Depth);
+    float     Depth,
+    float     Scale = 1f);

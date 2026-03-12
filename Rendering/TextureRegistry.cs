@@ -13,6 +13,7 @@ public class TextureRegistry
 {
     private readonly Dictionary<TileType, Texture2D> _tileTextures = new();
     private Texture2D _playerTexture = null!;
+    private Texture2D _slimeTexture  = null!;
 
     public void Load(ContentManager content)
     {
@@ -35,9 +36,13 @@ public class TextureRegistry
     public void LoadPlayer(ContentManager content)
         => _playerTexture = content.Load<Texture2D>("player");
 
+    public void LoadSlime(ContentManager content)
+        => _slimeTexture = content.Load<Texture2D>("slime");
+
     /// <summary>Returns the texture for a tile type, falling back to grass.</summary>
     public Texture2D ForTile(TileType type)
         => _tileTextures.TryGetValue(type, out var t) ? t : _tileTextures[TileType.Grass];
 
     public Texture2D Player => _playerTexture;
+    public Texture2D Slime  => _slimeTexture;
 }
