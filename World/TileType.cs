@@ -7,5 +7,6 @@ public enum TileType
     Water,
     Wall,
     Rock,
-    Rock2
+    Rock2,
+    WorldStone
 }

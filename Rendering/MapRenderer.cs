@@ -55,7 +55,10 @@ public class MapRenderer
                 Tile tile = chunk.GetTile(lx, ly);
                 float depth = wx + wy;
 
-                bool isObjectTile = tile.Type == TileType.Rock || tile.Type == TileType.Rock2;
+                bool isObjectTile =
+                    tile.Type == TileType.Rock       ||
+                    tile.Type == TileType.Rock2      ||
+                    tile.Type == TileType.WorldStone;
                 TileType groundType = isObjectTile ? TileType.Grass : tile.Type;
                 scene.Add(new DrawCall(_textures.ForTile(groundType), pos, Color.White, depth));
 

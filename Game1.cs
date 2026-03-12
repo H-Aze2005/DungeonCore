@@ -57,8 +57,8 @@ public class Game1 : Game
         // Prime chunks around origin before spawning
         _map.UpdateChunks(0, 0);
 
-        // Spawn at world origin (0,0)
-        Vector2 playerStart = CoordinateSystem.GridToScreen(0, 0, _startX);
+        // Spawn player a few tiles from the WorldStone at origin
+        Vector2 playerStart = CoordinateSystem.GridToScreen(3, 3, _startX);
         _player      = new Player(playerStart, _textures.Player, _map, _startX);
         _mapRenderer = new MapRenderer(_map, _textures, _startX);
 

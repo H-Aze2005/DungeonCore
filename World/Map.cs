@@ -9,11 +9,13 @@ public class Map
     private readonly Dictionary<(int, int), Chunk> _chunks = new();
     private readonly PerlinNoise _terrainNoise;
     private readonly PerlinNoise _objectNoise;
+    private readonly PerlinNoise _landmarkNoise;
 
     public Map(int seed = 0)
     {
-        _terrainNoise = new PerlinNoise(seed);
-        _objectNoise  = new PerlinNoise(seed + 1);
+        _terrainNoise  = new PerlinNoise(seed);
+        _objectNoise   = new PerlinNoise(seed + 1);
+        _landmarkNoise = new PerlinNoise(seed + 2);
     }
 
     // ── Public tile API (world tile coords) ───────────────────────────────
@@ -92,6 +94,10 @@ public class Map
         const float rock1Threshold = 0.72f;
         const float rock2Threshold = 0.68f;
 
+        // WorldStone — rare scattered landmarks plus a guaranteed one at world origin
+        const float wsScale     = 0.08f;
+        const float wsThreshold = 0.86f;
+
         int originX = chunk.ChunkX * Constants.ChunkSize;
         int originY = chunk.ChunkY * Constants.ChunkSize;
 
@@ -111,7 +117,15 @@ public class Map
 
                 if (!ground.IsPassable) continue;
 
-                // Objects
+                // WorldStone — guaranteed at world origin, rare elsewhere
+                if ((wx == 0 && wy == 0) ||
+                    _landmarkNoise.Sample(wx * wsScale, wy * wsScale) > wsThreshold)
+                {
+                    chunk.SetTile(lx, ly, Tile.WorldStone);
+                    continue;
+                }
+
+                // Rocks
                 float o = _objectNoise.Sample(wx * objScale,  wy * objScale)  * (1f - objOctave2Mix)
                         + _objectNoise.Sample(wx * objScale2, wy * objScale2) * objOctave2Mix;
 
