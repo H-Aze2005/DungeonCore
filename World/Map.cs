@@ -9,13 +9,11 @@ public class Map
     private readonly Dictionary<(int, int), Chunk> _chunks = new();
     private readonly PerlinNoise _terrainNoise;
     private readonly PerlinNoise _objectNoise;
-    private readonly PerlinNoise _landmarkNoise;
 
     public Map(int seed = 0)
     {
         _terrainNoise  = new PerlinNoise(seed);
         _objectNoise   = new PerlinNoise(seed + 1);
-        _landmarkNoise = new PerlinNoise(seed + 2);
     }
 
     // ── Public tile API (world tile coords) ───────────────────────────────
