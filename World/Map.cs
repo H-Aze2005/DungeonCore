@@ -94,10 +94,6 @@ public class Map
         const float rock1Threshold = 0.72f;
         const float rock2Threshold = 0.68f;
 
-        // WorldStone — rare scattered landmarks plus a guaranteed one at world origin
-        const float wsScale     = 0.08f;
-        const float wsThreshold = 0.86f;
-
         int originX = chunk.ChunkX * Constants.ChunkSize;
         int originY = chunk.ChunkY * Constants.ChunkSize;
 
