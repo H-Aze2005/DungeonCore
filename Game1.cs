@@ -136,7 +136,7 @@ public class Game1 : Game
     private bool ScreenToGrid(Vector2 screenPos, out int gridX, out int gridY)
     {
         float relX = screenPos.X - _startX;
-        float relY = screenPos.Y - StartY;
+        float relY = screenPos.Y - StartY - TileHeight / 4f;
 
         float tileHalfW = TileWidth / 2f;
         float tileHalfH = TileHeight / 4f; // must match GridToScreen
