@@ -11,6 +11,15 @@ public class Player : Entity
 {
     private readonly Map   _map;
     private readonly float _startX;
+    public Vector2 GetFeetPosition()
+    {
+        return new Vector2(
+            Position.X + (Texture.Width * 0.5f),
+            Position.Y + Texture.Height
+        );
+    }
+
+    public float GetIsometricDepth() => IsometricDepth();
 
     public Player(Vector2 startPosition, Texture2D texture, Map map, float startX)
         : base(startPosition, texture)

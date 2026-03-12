@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using DungeonCore.Core;
@@ -23,22 +24,41 @@ public class MapRenderer
     /// Depth = x + y so back-row tiles sort before front-row tiles.
     /// Object tiles get +0.5 so they always render on top of the ground at the same cell.
     /// </summary>
-    public void CollectDrawCalls(SceneRenderer scene)
+    public void CollectDrawCalls(SceneRenderer scene, float playerDepth, Vector2 playerFeet)
     {
         for (int y = 0; y < _map.Height; y++)
         {
             for (int x = 0; x < _map.Width; x++)
             {
-                Tile    tile  = _map.GetTile(x, y);
-                Vector2 pos   = CoordinateSystem.GridToScreen(x, y, _startX);
-                float   depth = x + y;
+                Tile tile = _map.GetTile(x, y);
+                Vector2 pos = CoordinateSystem.GridToScreen(x, y, _startX);
+                float depth = x + y;
 
-                // Ground layer — always draw the grass base
                 scene.Add(new DrawCall(_textures.ForTile(TileType.Grass), pos, Color.White, depth));
 
-                // Object layer — non-grass tiles sit slightly in front at the same depth bucket
                 if (tile.Type != TileType.Grass)
-                    scene.Add(new DrawCall(_textures.ForTile(tile.Type), pos, Color.White, depth + 0.5f));
+                {
+                    Texture2D objTexture = _textures.ForTile(tile.Type);
+                    int heightOverhang = objTexture.Height - Constants.TileHeight;
+                    Vector2 objPos = pos - new Vector2(0, heightOverhang);
+                    float objDepth = depth + 0.5f;
+
+                    // Correct direction: player is behind when depth is smaller
+                    bool playerBehind = playerDepth < objDepth - 0.05f;
+
+                    // Fade only when player is actually within this object's screen footprint
+                    float objBaseX = pos.X + Constants.TileWidth / 2f;
+                    float objBaseY = pos.Y + Constants.TileHeight / 4f;
+
+                    bool nearObject =
+                        MathF.Abs(playerFeet.X - objBaseX) < Constants.TileWidth * 0.45f &&
+                        playerFeet.Y <= objBaseY + 6f &&
+                        playerFeet.Y >= objBaseY - objTexture.Height;
+
+                    Color tint = (playerBehind && nearObject) ? Color.White * 0.45f : Color.White;
+
+                    scene.Add(new DrawCall(objTexture, objPos, tint, objDepth));
+                }
             }
         }
     }

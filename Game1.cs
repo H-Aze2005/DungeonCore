@@ -61,9 +61,14 @@ public class Game1 : Game
         GraphicsDevice.Clear(Color.CornflowerBlue);
 
         _sceneRenderer.Begin();
-        _mapRenderer.CollectDrawCalls(_sceneRenderer);  // tiles
-        _player.CollectDrawCalls(_sceneRenderer);        // player
-        // Future: foreach (var enemy in _enemies) enemy.CollectDrawCalls(_sceneRenderer);
+        Vector2 playerFeet = new(
+            _player.Position.X + Constants.TileWidth / 4f,
+            _player.Position.Y + Constants.TileHeight / 4f
+        );
+
+        _mapRenderer.CollectDrawCalls(_sceneRenderer, _player.GetIsometricDepth(), playerFeet);
+        _player.CollectDrawCalls(_sceneRenderer);
+        _player.CollectDrawCalls(_sceneRenderer);
         _sceneRenderer.Flush(_spriteBatch);
 
         base.Draw(gameTime);

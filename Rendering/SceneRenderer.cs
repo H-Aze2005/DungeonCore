@@ -26,7 +26,7 @@ public class SceneRenderer
         // Stable sort: equal-depth objects keep their insertion order
         _drawCalls.Sort(static (a, b) => a.Depth.CompareTo(b.Depth));
 
-        spriteBatch.Begin();
+        spriteBatch.Begin(blendState: BlendState.AlphaBlend);
         foreach (var call in _drawCalls)
             spriteBatch.Draw(call.Texture, call.Position, call.Colour);
         spriteBatch.End();
