@@ -32,3 +32,4 @@
 /Users/hugo/Documents/DungeonCore/obj/Debug/net9.0/DungeonCore.genruntimeconfig.cache
 /Users/hugo/Documents/DungeonCore/obj/Debug/net9.0/ref/DungeonCore.dll
 /Users/hugo/Documents/DungeonCore/bin/Debug/net9.0/Content/grass_tile.xnb
+/Users/hugo/Documents/DungeonCore/bin/Debug/net9.0/Content/player.xnb

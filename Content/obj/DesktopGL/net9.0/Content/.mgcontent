@@ -5,8 +5,10 @@
   <Config />
   <SourceFiles>
     <File>/Users/hugo/Documents/DungeonCore/Content/grass_tile.png</File>
+    <File>/Users/hugo/Documents/DungeonCore/Content/player.png</File>
   </SourceFiles>
   <DestFiles>
+    <File xsi:nil="true" />
     <File xsi:nil="true" />
   </DestFiles>
 </SourceFileCollection>
