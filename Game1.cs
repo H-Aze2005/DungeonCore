@@ -69,7 +69,10 @@ public class Game1 : Game
             Vector2 clickPos = new Vector2(currentMouse.X, currentMouse.Y);
             if (ScreenToGrid(clickPos, out int gridX, out int gridY))
             {
-                _playerTarget = GridToScreen(gridX, gridY);
+                _playerTarget = clickPos - new Vector2(
+                    TileWidth / 2f - _playerTexture.Width / 2f,
+                    TileHeight / 2f - _playerTexture.Height / 2f
+                );
                 _isMoving = true;
             }
         }
@@ -114,8 +117,8 @@ public class Game1 : Game
 
         // Draw player centered on its tile position
         Vector2 playerDraw = _playerPosition + new Vector2(
-            TileWidth / 2f - _playerTexture.Width / 2f,
-            TileHeight / 2f - _playerTexture.Height / 2f
+            TileWidth / 4f - _playerTexture.Width / 2f,
+            TileHeight / 4f - _playerTexture.Height / 2f
         );
         _spriteBatch.Draw(_playerTexture, playerDraw, Color.White);
 

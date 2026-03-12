@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DungeonCore")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ba2e2cbc6e9fe722f090c5b0bc0c4f464179b36e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0ecb3c80bb16bdcabbaf16a1b5c6cf05f3dc5455")]
 [assembly: System.Reflection.AssemblyProductAttribute("DungeonCore")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DungeonCore")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
