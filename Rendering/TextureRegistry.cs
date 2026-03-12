@@ -1,0 +1,42 @@
+using System.Collections.Generic;
+using Microsoft.Xna.Framework.Content;
+using Microsoft.Xna.Framework.Graphics;
+using DungeonCore.World;
+
+namespace DungeonCore.Rendering;
+
+/// <summary>
+/// Central store for all game textures. Load once; query anywhere.
+/// Add new tile types here — no other file needs to change.
+/// </summary>
+public class TextureRegistry
+{
+    private readonly Dictionary<TileType, Texture2D> _tileTextures = new();
+    private Texture2D _playerTexture = null!;
+
+    public void Load(ContentManager content)
+    {
+        var grass = content.Load<Texture2D>("grass_tile");
+        var rock  = content.Load<Texture2D>("rock");
+        var rock2 = content.Load<Texture2D>("rock_2");
+
+        // Tiles with dedicated art
+        _tileTextures[TileType.Grass] = grass;
+        _tileTextures[TileType.Rock]  = rock;
+        _tileTextures[TileType.Rock2] = rock2;
+
+        // Fallback tiles reuse grass until art is added
+        _tileTextures[TileType.Stone] = grass;
+        _tileTextures[TileType.Water] = grass;
+        _tileTextures[TileType.Wall]  = grass;
+    }
+
+    public void LoadPlayer(ContentManager content)
+        => _playerTexture = content.Load<Texture2D>("player");
+
+    /// <summary>Returns the texture for a tile type, falling back to grass.</summary>
+    public Texture2D ForTile(TileType type)
+        => _tileTextures.TryGetValue(type, out var t) ? t : _tileTextures[TileType.Grass];
+
+    public Texture2D Player => _playerTexture;
+}

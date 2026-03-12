@@ -11,11 +11,13 @@ namespace DungeonCore;
 public class Game1 : Game
 {
     private GraphicsDeviceManager _graphics;
-    private SpriteBatch _spriteBatch;
+    private SpriteBatch           _spriteBatch;
 
-    private Map _map;
-    private Player _player;
-    private MapRenderer _mapRenderer;
+    private Map             _map;
+    private Player          _player;
+    private MapRenderer     _mapRenderer;
+    private SceneRenderer   _sceneRenderer;
+    private TextureRegistry _textures;
 
     private float _startX;
 
@@ -29,20 +31,22 @@ public class Game1 : Game
     protected override void Initialize()
     {
         _startX = _graphics.PreferredBackBufferWidth / 2f;
-        _map = new Map();
+        _map    = new Map();
         base.Initialize();
     }
 
     protected override void LoadContent()
     {
-        _spriteBatch = new SpriteBatch(GraphicsDevice);
+        _spriteBatch   = new SpriteBatch(GraphicsDevice);
+        _sceneRenderer = new SceneRenderer();
 
-        var grassTexture  = Content.Load<Texture2D>("grass_tile");
-        var playerTexture = Content.Load<Texture2D>("player");
+        _textures = new TextureRegistry();
+        _textures.Load(Content);
+        _textures.LoadPlayer(Content);
 
         Vector2 playerStart = CoordinateSystem.GridToScreen(1, 1, _startX);
-        _player      = new Player(playerStart, playerTexture, _map, _startX);
-        _mapRenderer = new MapRenderer(_map, grassTexture, _startX);
+        _player      = new Player(playerStart, _textures.Player, _map, _startX);
+        _mapRenderer = new MapRenderer(_map, _textures, _startX);
     }
 
     protected override void Update(GameTime gameTime)
@@ -55,10 +59,13 @@ public class Game1 : Game
     protected override void Draw(GameTime gameTime)
     {
         GraphicsDevice.Clear(Color.CornflowerBlue);
-        _spriteBatch.Begin();
-        _mapRenderer.Draw(_spriteBatch);
-        _player.Draw(_spriteBatch);
-        _spriteBatch.End();
+
+        _sceneRenderer.Begin();
+        _mapRenderer.CollectDrawCalls(_sceneRenderer);  // tiles
+        _player.CollectDrawCalls(_sceneRenderer);        // player
+        // Future: foreach (var enemy in _enemies) enemy.CollectDrawCalls(_sceneRenderer);
+        _sceneRenderer.Flush(_spriteBatch);
+
         base.Draw(gameTime);
     }
 }

@@ -33,3 +33,5 @@
 /Users/hugo/Documents/DungeonCore/obj/Debug/net9.0/ref/DungeonCore.dll
 /Users/hugo/Documents/DungeonCore/bin/Debug/net9.0/Content/grass_tile.xnb
 /Users/hugo/Documents/DungeonCore/bin/Debug/net9.0/Content/player.xnb
+/Users/hugo/Documents/DungeonCore/bin/Debug/net9.0/Content/rock.xnb
+/Users/hugo/Documents/DungeonCore/bin/Debug/net9.0/Content/rock_2.xnb

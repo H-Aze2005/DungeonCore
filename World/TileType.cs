@@ -5,5 +5,7 @@ public enum TileType
     Grass,
     Stone,
     Water,
-    Wall
+    Wall,
+    Rock,
+    Rock2
 }
