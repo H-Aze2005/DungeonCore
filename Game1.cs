@@ -5,6 +5,7 @@ using DungeonCore.Entities;
 using DungeonCore.Input;
 using DungeonCore.Rendering;
 using DungeonCore.World;
+using Camera = DungeonCore.Core.Camera;
 
 namespace DungeonCore;
 
@@ -18,6 +19,7 @@ public class Game1 : Game
     private MapRenderer     _mapRenderer;
     private SceneRenderer   _sceneRenderer;
     private TextureRegistry _textures;
+    private Camera          _camera;
 
     private float _startX;
 
@@ -31,7 +33,10 @@ public class Game1 : Game
     protected override void Initialize()
     {
         _startX = _graphics.PreferredBackBufferWidth / 2f;
-        _map    = new Map();
+        _map    = new Map(seed: 42);
+        _camera = new Camera(
+            _graphics.PreferredBackBufferWidth,
+            _graphics.PreferredBackBufferHeight);
         base.Initialize();
     }
 
@@ -44,7 +49,11 @@ public class Game1 : Game
         _textures.Load(Content);
         _textures.LoadPlayer(Content);
 
-        Vector2 playerStart = CoordinateSystem.GridToScreen(1, 1, _startX);
+        // Spawn player near world centre
+        Vector2 playerStart = CoordinateSystem.GridToScreen(
+            Constants.MapWidth  / 2,
+            Constants.MapHeight / 2,
+            _startX);
         _player      = new Player(playerStart, _textures.Player, _map, _startX);
         _mapRenderer = new MapRenderer(_map, _textures, _startX);
     }
@@ -53,22 +62,34 @@ public class Game1 : Game
     {
         if (InputHandler.ShouldExit()) Exit();
         _player.Update(gameTime);
+
+        // Keep the camera centred on the player
+        Vector2 playerCentre = _player.Position + new Vector2(
+            Constants.TileWidth  / 4f,
+            Constants.TileHeight / 4f);
+        _camera.Follow(playerCentre);
+
         base.Update(gameTime);
     }
 
     protected override void Draw(GameTime gameTime)
     {
-        GraphicsDevice.Clear(Color.CornflowerBlue);
+        GraphicsDevice.Clear(Color.Black);
 
         _sceneRenderer.Begin();
         Vector2 playerFeet = new(
-            _player.Position.X + Constants.TileWidth / 4f,
-            _player.Position.Y + Constants.TileHeight / 4f
-        );
+            _player.Position.X + Constants.TileWidth  / 4f,
+            _player.Position.Y + Constants.TileHeight / 4f);
 
-        _mapRenderer.CollectDrawCalls(_sceneRenderer, _player.GetIsometricDepth(), playerFeet);
+        _mapRenderer.CollectDrawCalls(
+            _sceneRenderer,
+            _player.GetIsometricDepth(),
+            playerFeet,
+            _camera,
+            _graphics.PreferredBackBufferWidth,
+            _graphics.PreferredBackBufferHeight);
         _player.CollectDrawCalls(_sceneRenderer);
-        _sceneRenderer.Flush(_spriteBatch);
+        _sceneRenderer.Flush(_spriteBatch, _camera.Transform);
 
         base.Draw(gameTime);
     }

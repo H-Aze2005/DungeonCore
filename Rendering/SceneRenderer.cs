@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace DungeonCore.Rendering;
@@ -21,12 +22,14 @@ public class SceneRenderer
     /// Sort by depth (ascending = back-to-front) and flush everything to the SpriteBatch.
     /// The SpriteBatch Begin/End is owned here so callers don't need to manage it.
     /// </summary>
-    public void Flush(SpriteBatch spriteBatch)
+    public void Flush(SpriteBatch spriteBatch, Matrix? transform = null)
     {
         // Stable sort: equal-depth objects keep their insertion order
         _drawCalls.Sort(static (a, b) => a.Depth.CompareTo(b.Depth));
 
-        spriteBatch.Begin(blendState: BlendState.AlphaBlend);
+        spriteBatch.Begin(
+            blendState: BlendState.AlphaBlend,
+            transformMatrix: transform);
         foreach (var call in _drawCalls)
             spriteBatch.Draw(call.Texture, call.Position, call.Colour);
         spriteBatch.End();

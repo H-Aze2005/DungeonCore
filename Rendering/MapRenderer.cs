@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using DungeonCore.Core;
 using DungeonCore.World;
+using Camera = DungeonCore.Core.Camera;
 
 namespace DungeonCore.Rendering;
 
@@ -24,14 +25,27 @@ public class MapRenderer
     /// Depth = x + y so back-row tiles sort before front-row tiles.
     /// Object tiles get +0.5 so they always render on top of the ground at the same cell.
     /// </summary>
-    public void CollectDrawCalls(SceneRenderer scene, float playerDepth, Vector2 playerFeet)
+    public void CollectDrawCalls(SceneRenderer scene, float playerDepth, Vector2 playerFeet,
+                                 Camera camera, int screenWidth, int screenHeight)
     {
+        // Extra tile margin beyond the screen edge to prevent pop-in
+        const int margin = 3;
+
         for (int y = 0; y < _map.Height; y++)
         {
             for (int x = 0; x < _map.Width; x++)
             {
-                Tile tile = _map.GetTile(x, y);
                 Vector2 pos = CoordinateSystem.GridToScreen(x, y, _startX);
+
+                // Cull tiles outside the visible viewport
+                Vector2 screenPos = pos - camera.Position;
+                if (screenPos.X < -Constants.TileWidth  * margin ||
+                    screenPos.X >  screenWidth  + Constants.TileWidth  * margin ||
+                    screenPos.Y < -Constants.TileHeight * margin ||
+                    screenPos.Y >  screenHeight + Constants.TileHeight * margin)
+                    continue;
+
+                Tile tile = _map.GetTile(x, y);
                 float depth = x + y;
 
                 bool isObjectTile = tile.Type == TileType.Rock || tile.Type == TileType.Rock2;

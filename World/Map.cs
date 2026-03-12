@@ -9,24 +9,30 @@ public class Map
     public int Width  => Constants.MapWidth;
     public int Height => Constants.MapHeight;
 
-    public Map()
+    public Map(int seed = 0)
     {
         _tiles = new Tile[Width, Height];
+        Generate(new PerlinNoise(seed));
+    }
+
+    private void Generate(PerlinNoise noise)
+    {
+        // Primary frequency — smaller = larger terrain features
+        const float scale      = 0.07f;
+        // Second octave adds finer detail
+        const float scale2     = 0.18f;
+        const float octave2Mix = 0.35f;
+
         for (int y = 0; y < Height; y++)
+        {
             for (int x = 0; x < Width; x++)
             {
-                bool isEdge = x == 0 || x == Width - 1 || y == 0 || y == Height - 1;
-                _tiles[x, y] = isEdge ? Tile.Water : Tile.Grass;
+                float n = noise.Sample(x * scale,  y * scale)  * (1f - octave2Mix)
+                        + noise.Sample(x * scale2, y * scale2) * octave2Mix;
+
+                _tiles[x, y] = n < Constants.WaterThreshold ? Tile.Water : Tile.Grass;
             }
-
-        // Place rocks
-        SetTile(3, 3, Tile.Rock);
-        SetTile(5, 2, Tile.Rock);
-        SetTile(7, 6, Tile.Rock);
-
-        // Place big rocks
-        SetTile(2, 5, Tile.Rock2);
-        SetTile(6, 4, Tile.Rock2);
+        }
     }
 
     public Tile GetTile(int x, int y) => _tiles[x, y];
