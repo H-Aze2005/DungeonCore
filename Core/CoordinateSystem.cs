@@ -34,7 +34,6 @@ public static class CoordinateSystem
         gridX = (int)Math.Round(fx);
         gridY = (int)Math.Round(fy);
 
-        return gridX >= 0 && gridX < Constants.MapWidth &&
-               gridY >= 0 && gridY < Constants.MapHeight;
+        return true;  // infinite world — no bounds to check
     }
 }

@@ -49,11 +49,11 @@ public class Game1 : Game
         _textures.Load(Content);
         _textures.LoadPlayer(Content);
 
-        // Spawn player near world centre
-        Vector2 playerStart = CoordinateSystem.GridToScreen(
-            Constants.MapWidth  / 2,
-            Constants.MapHeight / 2,
-            _startX);
+        // Prime chunks around origin before spawning
+        _map.UpdateChunks(0, 0);
+
+        // Spawn at world origin (0,0)
+        Vector2 playerStart = CoordinateSystem.GridToScreen(0, 0, _startX);
         _player      = new Player(playerStart, _textures.Player, _map, _startX);
         _mapRenderer = new MapRenderer(_map, _textures, _startX);
     }
@@ -62,6 +62,10 @@ public class Game1 : Game
     {
         if (InputHandler.ShouldExit()) Exit();
         _player.Update(gameTime);
+
+        // Stream chunks around the player's current tile
+        CoordinateSystem.ScreenToGrid(_player.Position, _startX, out int tileX, out int tileY);
+        _map.UpdateChunks(tileX, tileY);
 
         // Keep the camera centred on the player
         Vector2 playerCentre = _player.Position + new Vector2(

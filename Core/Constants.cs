@@ -3,12 +3,15 @@ namespace DungeonCore.Core;
 public static class Constants
 {
     // Tile dimensions (must match your tile sprite size)
-    public const int TileWidth = 64;
+    public const int TileWidth  = 64;
     public const int TileHeight = 64;
 
-    // Map size in tiles
-    public const int MapWidth  = 128;
-    public const int MapHeight = 128;
+    // Chunk size in tiles
+    public const int ChunkSize = 16;
+
+    // How many chunks around the player to keep loaded/unloaded
+    public const int ChunkLoadRadius   = 4;
+    public const int ChunkUnloadRadius = 6;  // must be > ChunkLoadRadius
 
     // World origin — screen Y position of the map's top point
     public const float StartY = 0f;

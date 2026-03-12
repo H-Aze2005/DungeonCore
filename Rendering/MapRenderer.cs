@@ -28,14 +28,21 @@ public class MapRenderer
     public void CollectDrawCalls(SceneRenderer scene, float playerDepth, Vector2 playerFeet,
                                  Camera camera, int screenWidth, int screenHeight)
     {
-        // Extra tile margin beyond the screen edge to prevent pop-in
-        const int margin = 3;
+        const int margin = 2;
 
-        for (int y = 0; y < _map.Height; y++)
+        foreach (var chunk in _map.LoadedChunks)
         {
-            for (int x = 0; x < _map.Width; x++)
+            int originX = chunk.ChunkX * Constants.ChunkSize;
+            int originY = chunk.ChunkY * Constants.ChunkSize;
+
+            for (int ly = 0; ly < Constants.ChunkSize; ly++)
             {
-                Vector2 pos = CoordinateSystem.GridToScreen(x, y, _startX);
+            for (int lx = 0; lx < Constants.ChunkSize; lx++)
+            {
+                int wx = originX + lx;
+                int wy = originY + ly;
+
+                Vector2 pos = CoordinateSystem.GridToScreen(wx, wy, _startX);
 
                 // Cull tiles outside the visible viewport
                 Vector2 screenPos = pos - camera.Position;
@@ -45,8 +52,8 @@ public class MapRenderer
                     screenPos.Y >  screenHeight + Constants.TileHeight * margin)
                     continue;
 
-                Tile tile = _map.GetTile(x, y);
-                float depth = x + y;
+                Tile tile = chunk.GetTile(lx, ly);
+                float depth = wx + wy;
 
                 bool isObjectTile = tile.Type == TileType.Rock || tile.Type == TileType.Rock2;
                 TileType groundType = isObjectTile ? TileType.Grass : tile.Type;
@@ -75,6 +82,7 @@ public class MapRenderer
 
                     scene.Add(new DrawCall(objTexture, objPos, tint, objDepth));
                 }
+            }
             }
         }
     }
