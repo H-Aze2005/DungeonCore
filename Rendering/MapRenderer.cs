@@ -48,12 +48,12 @@ public class MapRenderer
 
                     // Fade only when player is actually within this object's screen footprint
                     float objBaseX = pos.X + Constants.TileWidth / 2f;
-                    float objBaseY = pos.Y + Constants.TileHeight / 4f;
+                    float objBaseY = pos.Y + Constants.TileHeight / 2f; // bottom tip of diamond = ground level
 
                     bool nearObject =
                         MathF.Abs(playerFeet.X - objBaseX) < Constants.TileWidth * 0.45f &&
-                        playerFeet.Y <= objBaseY + 6f &&
-                        playerFeet.Y >= objBaseY - objTexture.Height;
+                        playerFeet.Y >= objPos.Y &&          // player feet below top of sprite
+                        playerFeet.Y <= objBaseY + 4f;       // player feet at or near object ground level
 
                     Color tint = (playerBehind && nearObject) ? Color.White * 0.45f : Color.White;
 

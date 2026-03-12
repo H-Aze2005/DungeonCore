@@ -68,7 +68,6 @@ public class Game1 : Game
 
         _mapRenderer.CollectDrawCalls(_sceneRenderer, _player.GetIsometricDepth(), playerFeet);
         _player.CollectDrawCalls(_sceneRenderer);
-        _player.CollectDrawCalls(_sceneRenderer);
         _sceneRenderer.Flush(_spriteBatch);
 
         base.Draw(gameTime);
