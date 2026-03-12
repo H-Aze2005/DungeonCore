@@ -1,7 +1,10 @@
-﻿using System;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
+using DungeonCore.Core;
+using DungeonCore.Entities;
+using DungeonCore.Input;
+using DungeonCore.Rendering;
+using DungeonCore.World;
 
 namespace DungeonCore;
 
@@ -9,20 +12,12 @@ public class Game1 : Game
 {
     private GraphicsDeviceManager _graphics;
     private SpriteBatch _spriteBatch;
-    private Texture2D _isoTile;
-    private Texture2D _playerTexture;
 
-    // Player state
-    private Vector2 _playerPosition;
-    private float _playerSpeed = 150f; // pixels per second
+    private Map _map;
+    private Player _player;
+    private MapRenderer _mapRenderer;
 
-    // Grid settings
-    private const int MapWidth = 10;
-    private const int MapHeight = 10;
-    private const int TileWidth = 64;
-    private const int TileHeight = 64;
     private float _startX;
-    private const float StartY = 100f;
 
     public Game1()
     {
@@ -34,53 +29,26 @@ public class Game1 : Game
     protected override void Initialize()
     {
         _startX = _graphics.PreferredBackBufferWidth / 2f;
-
-        // Start the player at grid tile (0, 0)
-        _playerPosition = GridToScreen(0, 0);
-
+        _map = new Map();
         base.Initialize();
     }
 
     protected override void LoadContent()
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
-        _isoTile = Content.Load<Texture2D>("grass_tile");
-        _playerTexture = Content.Load<Texture2D>("player");
+
+        var grassTexture  = Content.Load<Texture2D>("grass_tile");
+        var playerTexture = Content.Load<Texture2D>("player");
+
+        Vector2 playerStart = CoordinateSystem.GridToScreen(0, 0, _startX);
+        _player      = new Player(playerStart, playerTexture, _map, _startX);
+        _mapRenderer = new MapRenderer(_map, grassTexture, _startX);
     }
 
     protected override void Update(GameTime gameTime)
     {
-        if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed ||
-            Keyboard.GetState().IsKeyDown(Keys.Escape))
-            Exit();
-
-        KeyboardState keyboard = Keyboard.GetState();
-        float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
-
-        // WASD maps to the four isometric grid axes
-        Vector2 velocity = Vector2.Zero;
-        if (keyboard.IsKeyDown(Keys.W))
-            velocity += new Vector2(TileWidth / 2f, -TileHeight / 4f);  // up-right
-        if (keyboard.IsKeyDown(Keys.S))
-            velocity += new Vector2(-TileWidth / 2f, TileHeight / 4f);  // down-left
-        if (keyboard.IsKeyDown(Keys.A))
-            velocity += new Vector2(-TileWidth / 2f, -TileHeight / 4f); // up-left
-        if (keyboard.IsKeyDown(Keys.D))
-            velocity += new Vector2(TileWidth / 2f, TileHeight / 4f);   // down-right
-
-        if (velocity != Vector2.Zero)
-        {
-            velocity.Normalize();
-            Vector2 newPosition = _playerPosition + velocity * _playerSpeed * dt;
-            // Invert GridToScreen directly (no click offset) to get grid coords for bounds check
-            float relX = newPosition.X - _startX + TileWidth / 2f;
-            float relY = newPosition.Y - StartY;
-            int gx = (int)Math.Round((relX / (TileWidth / 2f) + relY / (TileHeight / 4f)) / 2f);
-            int gy = (int)Math.Round((relY / (TileHeight / 4f) - relX / (TileWidth / 2f)) / 2f);
-            if (gx >= 0 && gx < MapWidth && gy >= 0 && gy < MapHeight)
-                _playerPosition = newPosition;
-        }
-
+        if (InputHandler.ShouldExit()) Exit();
+        _player.Update(gameTime);
         base.Update(gameTime);
     }
 
@@ -88,51 +56,9 @@ public class Game1 : Game
     {
         GraphicsDevice.Clear(Color.CornflowerBlue);
         _spriteBatch.Begin();
-
-        // Draw tile map
-        for (int y = 0; y < MapHeight; y++)
-        {
-            for (int x = 0; x < MapWidth; x++)
-            {
-                _spriteBatch.Draw(_isoTile, GridToScreen(x, y), Color.White);
-            }
-        }
-
-        // Draw player centered on its tile position
-        Vector2 playerDraw = _playerPosition + new Vector2(
-            TileWidth / 4f - _playerTexture.Width / 2f,
-            TileHeight / 4f - _playerTexture.Height / 2f
-        );
-        _spriteBatch.Draw(_playerTexture, playerDraw, Color.White);
-
+        _mapRenderer.Draw(_spriteBatch);
+        _player.Draw(_spriteBatch);
         _spriteBatch.End();
         base.Draw(gameTime);
-    }
-
-    // Converts a grid coordinate to the top-left screen position of that tile
-    private Vector2 GridToScreen(int x, int y)
-    {
-        // Use only the visible top diamond height to stack tiles correctly
-        float screenX = _startX + (x - y) * (TileWidth / 2f) - TileWidth / 2f;
-        float screenY = StartY + (x + y) * (TileHeight / 4f); // /4f accounts for the 3D block height
-        return new Vector2(screenX, screenY);
-    }
-
-    // Converts a screen position back to the nearest grid tile
-    private bool ScreenToGrid(Vector2 screenPos, out int gridX, out int gridY)
-    {
-        float relX = screenPos.X - _startX;
-        float relY = screenPos.Y - StartY - TileHeight / 4f;
-
-        float tileHalfW = TileWidth / 2f;
-        float tileHalfH = TileHeight / 4f; // must match GridToScreen
-
-        float fx = (relX / tileHalfW + relY / tileHalfH) / 2f;
-        float fy = (relY / tileHalfH - relX / tileHalfW) / 2f;
-
-        gridX = (int)Math.Round(fx);
-        gridY = (int)Math.Round(fy);
-
-        return gridX >= 0 && gridX < MapWidth && gridY >= 0 && gridY < MapHeight;
     }
 }
