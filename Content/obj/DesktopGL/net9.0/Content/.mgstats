@@ -1,5 +1,0 @@
-Source File,Dest File,Processor Type,Content Type,Source File Size,Dest File Size,Build Seconds
-"/Users/hugo/Documents/DungeonCore/Content/grass_tile.png","/Users/hugo/Documents/DungeonCore/Content/bin/DesktopGL/Content/grass_tile.xnb","TextureProcessor","Texture2DContent",552,16469,0.17804
-"/Users/hugo/Documents/DungeonCore/Content/player.png","/Users/hugo/Documents/DungeonCore/Content/bin/DesktopGL/Content/player.xnb","TextureProcessor","Texture2DContent",494,4181,0.193887
-"/Users/hugo/Documents/DungeonCore/Content/rock_2.png","/Users/hugo/Documents/DungeonCore/Content/bin/DesktopGL/Content/rock_2.xnb","TextureProcessor","Texture2DContent",843,24661,0.192322
-"/Users/hugo/Documents/DungeonCore/Content/rock.png","/Users/hugo/Documents/DungeonCore/Content/bin/DesktopGL/Content/rock.xnb","TextureProcessor","Texture2DContent",741,16469,0.186266
