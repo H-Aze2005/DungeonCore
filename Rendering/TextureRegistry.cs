@@ -17,6 +17,7 @@ public class TextureRegistry
     public void Load(ContentManager content)
     {
         var grass = content.Load<Texture2D>("grass_tile");
+        var water = content.Load<Texture2D>("water");
         var rock  = content.Load<Texture2D>("rock");
         var rock2 = content.Load<Texture2D>("rock_2");
 
@@ -24,10 +25,10 @@ public class TextureRegistry
         _tileTextures[TileType.Grass] = grass;
         _tileTextures[TileType.Rock]  = rock;
         _tileTextures[TileType.Rock2] = rock2;
+        _tileTextures[TileType.Water] = water;
 
         // Fallback tiles reuse grass until art is added
         _tileTextures[TileType.Stone] = grass;
-        _tileTextures[TileType.Water] = grass;
         _tileTextures[TileType.Wall]  = grass;
     }
 

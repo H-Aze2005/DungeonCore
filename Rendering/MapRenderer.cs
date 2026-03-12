@@ -34,9 +34,11 @@ public class MapRenderer
                 Vector2 pos = CoordinateSystem.GridToScreen(x, y, _startX);
                 float depth = x + y;
 
-                scene.Add(new DrawCall(_textures.ForTile(TileType.Grass), pos, Color.White, depth));
+                bool isObjectTile = tile.Type == TileType.Rock || tile.Type == TileType.Rock2;
+                TileType groundType = isObjectTile ? TileType.Grass : tile.Type;
+                scene.Add(new DrawCall(_textures.ForTile(groundType), pos, Color.White, depth));
 
-                if (tile.Type != TileType.Grass)
+                if (isObjectTile)
                 {
                     Texture2D objTexture = _textures.ForTile(tile.Type);
                     int heightOverhang = objTexture.Height - Constants.TileHeight;

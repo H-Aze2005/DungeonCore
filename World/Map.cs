@@ -14,7 +14,10 @@ public class Map
         _tiles = new Tile[Width, Height];
         for (int y = 0; y < Height; y++)
             for (int x = 0; x < Width; x++)
-                _tiles[x, y] = Tile.Grass;
+            {
+                bool isEdge = x == 0 || x == Width - 1 || y == 0 || y == Height - 1;
+                _tiles[x, y] = isEdge ? Tile.Water : Tile.Grass;
+            }
 
         // Place rocks
         SetTile(3, 3, Tile.Rock);
