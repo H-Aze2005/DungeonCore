@@ -14,12 +14,7 @@ public class Game1 : Game
 
     // Player state
     private Vector2 _playerPosition;
-    private Vector2 _playerTarget;
     private float _playerSpeed = 150f; // pixels per second
-    private bool _isMoving = false;
-
-    // Mouse state tracking
-    private MouseState _previousMouseState;
 
     // Grid settings
     private const int MapWidth = 10;
@@ -42,7 +37,6 @@ public class Game1 : Game
 
         // Start the player at grid tile (0, 0)
         _playerPosition = GridToScreen(0, 0);
-        _playerTarget = _playerPosition;
 
         base.Initialize();
     }
@@ -60,42 +54,31 @@ public class Game1 : Game
             Keyboard.GetState().IsKeyDown(Keys.Escape))
             Exit();
 
-        MouseState currentMouse = Mouse.GetState();
+        KeyboardState keyboard = Keyboard.GetState();
+        float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        // Detect a left click (pressed this frame, not held)
-        if (currentMouse.LeftButton == ButtonState.Pressed &&
-            _previousMouseState.LeftButton == ButtonState.Released)
+        // WASD maps to the four isometric grid axes
+        Vector2 velocity = Vector2.Zero;
+        if (keyboard.IsKeyDown(Keys.W))
+            velocity += new Vector2(TileWidth / 2f, -TileHeight / 4f);  // up-right
+        if (keyboard.IsKeyDown(Keys.S))
+            velocity += new Vector2(-TileWidth / 2f, TileHeight / 4f);  // down-left
+        if (keyboard.IsKeyDown(Keys.A))
+            velocity += new Vector2(-TileWidth / 2f, -TileHeight / 4f); // up-left
+        if (keyboard.IsKeyDown(Keys.D))
+            velocity += new Vector2(TileWidth / 2f, TileHeight / 4f);   // down-right
+
+        if (velocity != Vector2.Zero)
         {
-            Vector2 clickPos = new Vector2(currentMouse.X, currentMouse.Y);
-            if (ScreenToGrid(clickPos, out int gridX, out int gridY))
-            {
-                _playerTarget = clickPos - new Vector2(
-                    TileWidth / 2f - _playerTexture.Width / 2f,
-                    TileHeight / 2f - _playerTexture.Height / 2f
-                );
-                _isMoving = true;
-            }
-        }
-
-        _previousMouseState = currentMouse;
-
-        // Move the player toward the target
-        if (_isMoving)
-        {
-            float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
-            Vector2 direction = _playerTarget - _playerPosition;
-            float distance = direction.Length();
-
-            if (distance <= _playerSpeed * dt)
-            {
-                _playerPosition = _playerTarget;
-                _isMoving = false;
-            }
-            else
-            {
-                direction.Normalize();
-                _playerPosition += direction * _playerSpeed * dt;
-            }
+            velocity.Normalize();
+            Vector2 newPosition = _playerPosition + velocity * _playerSpeed * dt;
+            // Invert GridToScreen directly (no click offset) to get grid coords for bounds check
+            float relX = newPosition.X - _startX + TileWidth / 2f;
+            float relY = newPosition.Y - StartY;
+            int gx = (int)Math.Round((relX / (TileWidth / 2f) + relY / (TileHeight / 4f)) / 2f);
+            int gy = (int)Math.Round((relY / (TileHeight / 4f) - relX / (TileWidth / 2f)) / 2f);
+            if (gx >= 0 && gx < MapWidth && gy >= 0 && gy < MapHeight)
+                _playerPosition = newPosition;
         }
 
         base.Update(gameTime);
